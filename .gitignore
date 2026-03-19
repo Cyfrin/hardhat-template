@@ -1,0 +1,12 @@
+# Hardhat
+artifacts/
+cache/
+node_modules/
+dist/
+typechain-types/
+
+# Dotenv
+.env
+
+# macOS
+.DS_Store
