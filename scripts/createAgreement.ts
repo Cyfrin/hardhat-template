@@ -2,11 +2,11 @@
 ///
 /// Prerequisites:
 ///   PRIVATE_KEY    — stored in Hardhat keystore (run: just hh-import-key)
-///   VAULT_ADDRESS  — set in .env after running: just hh-setup
+///   VAULT_ADDRESS  — set in .env after running: just setup
 ///
 /// Usage:
-///   npm run create-agreement
-///   (or: npx hardhat run scripts/hardhat/createAgreement.ts)
+///   just create-agreement
+///   (or: npx hardhat run scripts/createAgreement.ts)
 
 import { ethers } from "ethers";
 import { network } from "hardhat";

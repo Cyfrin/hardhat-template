@@ -26,19 +26,23 @@ export default defineConfig({
       accounts: [configVariable("PRIVATE_KEY")],
     },
   },
-  etherscan: {
-    apiKey: {
-      battlechain: "not-required",
-    },
-    customChains: [
-      {
-        network: "battlechain",
-        chainId: 627,
-        urls: {
-          apiURL: "https://block-explorer-api.testnet.battlechain.com/api",
-          browserURL: "https://explorer.testnet.battlechain.com",
+  // Register the BattleChain testnet block explorer so hardhat-verify knows
+  // where to submit source code (chain ID 627).
+  chainDescriptors: {
+    627: {
+      name: "BattleChain Testnet",
+      blockExplorers: {
+        etherscan: {
+          name: "BattleChain Explorer",
+          url: "https://explorer.testnet.battlechain.com",
+          apiUrl: "https://block-explorer-api.testnet.battlechain.com/api",
         },
       },
-    ],
+    },
+  },
+  verify: {
+    etherscan: {
+      apiKey: "not-required",
+    },
   },
 });

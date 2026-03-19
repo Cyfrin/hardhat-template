@@ -2,11 +2,11 @@
 ///
 /// Prerequisites:
 ///   PRIVATE_KEY        — stored in Hardhat keystore (run: just hh-import-key)
-///   AGREEMENT_ADDRESS  — set in .env after running: just hh-create-agreement
+///   AGREEMENT_ADDRESS  — set in .env after running: just create-agreement
 ///
 /// Usage:
-///   npm run request-attack-mode
-///   (or: npx hardhat run scripts/hardhat/requestAttackMode.ts)
+///   just request-attack-mode
+///   (or: npx hardhat run scripts/requestAttackMode.ts)
 ///
 /// After running, wait for DAO approval. Check state with cast:
 ///   cast call $ATTACK_REGISTRY "getAgreementState(address)(uint8)" $AGREEMENT_ADDRESS \

@@ -9,17 +9,17 @@
 ///   6. Split the haul per Safe Harbor terms and walk away clean
 ///
 /// Prerequisites:
-///   PRIVATE_KEY      — stored in Hardhat keystore (run: just hh-import-key)
-///   TOKEN_ADDRESS    — set in .env after running: just hh-setup
-///   VAULT_ADDRESS    — set in .env after running: just hh-setup
+///   PRIVATE_KEY      — stored in Hardhat keystore (run: just import-key)
+///   TOKEN_ADDRESS    — set in .env after running: just setup
+///   VAULT_ADDRESS    — set in .env after running: just setup
 ///   RECOVERY_ADDRESS — set in .env (your wallet address)
 ///
 /// Usage:
-///   npm run attack
-///   (or: npx hardhat run scripts/hardhat/attack.ts)
+///   just attack
+///   (or: npx hardhat run scripts/attack.ts)
 
 import { ethers } from "ethers";
-import { network, run } from "hardhat";
+import { network, tasks } from "hardhat";
 
 const SEED_AMOUNT = ethers.parseEther("100");
 const BOUNTY_BPS = 1_000n; // 10%
@@ -58,9 +58,9 @@ await attacker.waitForDeployment();
 const attackerAddress = await attacker.getAddress();
 console.log("Attacker deployed:", attackerAddress);
 
-await run("verify:verify", {
+await tasks.getTask(["verify", "etherscan"]).run({
   address: attackerAddress,
-  constructorArguments: [vaultAddress, tokenAddress, recoveryAddress, BOUNTY_BPS],
+  constructorArgs: [vaultAddress, tokenAddress, recoveryAddress, "1000"],
 });
 
 // Execute
