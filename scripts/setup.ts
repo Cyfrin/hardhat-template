@@ -5,11 +5,12 @@
 ///
 /// Usage:
 ///   just setup
-///   (or: npx hardhat run scripts/setup.ts)
+///   (or: npx hardhat --network battlechain run scripts/setup.ts)
 
 import { ethers } from "ethers";
-import { network, tasks } from "hardhat";
+import { network } from "hardhat";
 import { BC, IBCDeployerABI } from "./abis.js";
+import { verifyContract } from "./verifyContract.js";
 
 const SEED_AMOUNT = ethers.parseEther("1000");
 
@@ -30,7 +31,7 @@ const tx1 = await deployer.deployCreate(tokenInitCode);
 await tx1.wait();
 console.log("MockToken deployed:", tokenAddress);
 
-await tasks.getTask(["verify", "etherscan"]).run({ address: tokenAddress, constructorArgs: [] });
+await verifyContract({ address: tokenAddress, contractFqn: "src/MockToken.sol:MockToken" });
 
 // 2. Deploy VulnerableVault via BCDeployer with CREATE2 for a deterministic address
 const VulnerableVault = await hethers.getContractFactory("VulnerableVault");
@@ -51,7 +52,12 @@ const tx2 = await deployer.deployCreate2(salt, vaultInitCode);
 await tx2.wait();
 console.log("VulnerableVault deployed:", vaultAddress);
 
-await tasks.getTask(["verify", "etherscan"]).run({ address: vaultAddress, constructorArgs: [tokenAddress] });
+const encodedToken = ethers.AbiCoder.defaultAbiCoder().encode(["address"], [tokenAddress]).slice(2); // strip 0x
+await verifyContract({
+  address: vaultAddress,
+  contractFqn: "src/VulnerableVault.sol:VulnerableVault",
+  constructorArgs: [encodedToken],
+});
 
 // 3. Seed the vault with tokens to represent protocol liquidity
 const token = MockToken.attach(tokenAddress).connect(signer) as ethers.Contract;

@@ -6,7 +6,7 @@
 ///
 /// Usage:
 ///   just request-attack-mode
-///   (or: npx hardhat run scripts/requestAttackMode.ts)
+///   (or: npx hardhat --network battlechain run scripts/requestAttackMode.ts)
 ///
 /// After running, wait for DAO approval. Check state with cast:
 ///   cast call $ATTACK_REGISTRY "getAgreementState(address)(uint8)" $AGREEMENT_ADDRESS \

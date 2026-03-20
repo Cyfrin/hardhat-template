@@ -11,20 +11,20 @@ build:
 # Step 1: Deploy MockToken + VulnerableVault, seed the vault
 # Copy TOKEN_ADDRESS and VAULT_ADDRESS from output into .env
 setup:
-    npx hardhat run scripts/setup.ts
+    npx hardhat --network battlechain run scripts/setup.ts
 
 # Step 2: Create Safe Harbor agreement (requires VAULT_ADDRESS in .env)
 # Copy AGREEMENT_ADDRESS from output into .env
 create-agreement:
-    npx hardhat run scripts/createAgreement.ts
+    npx hardhat --network battlechain run scripts/createAgreement.ts
 
 # Step 3: Request attack mode (requires AGREEMENT_ADDRESS in .env)
 request-attack-mode:
-    npx hardhat run scripts/requestAttackMode.ts
+    npx hardhat --network battlechain run scripts/requestAttackMode.ts
 
 # Step 4: Execute the attack (requires DAO approval first)
 attack:
-    npx hardhat run scripts/attack.ts
+    npx hardhat --network battlechain run scripts/attack.ts
 
 # Check agreement state (2=ATTACK_REQUESTED, 3=UNDER_ATTACK)
 check-state:

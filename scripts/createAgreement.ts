@@ -6,7 +6,7 @@
 ///
 /// Usage:
 ///   just create-agreement
-///   (or: npx hardhat run scripts/createAgreement.ts)
+///   (or: npx hardhat --network battlechain run scripts/createAgreement.ts)
 
 import { ethers } from "ethers";
 import { network } from "hardhat";

@@ -16,10 +16,11 @@
 ///
 /// Usage:
 ///   just attack
-///   (or: npx hardhat run scripts/attack.ts)
+///   (or: npx hardhat --network battlechain run scripts/attack.ts)
 
 import { ethers } from "ethers";
-import { network, tasks } from "hardhat";
+import { network } from "hardhat";
+import { verifyContract } from "./verifyContract.js";
 
 const SEED_AMOUNT = ethers.parseEther("100");
 const BOUNTY_BPS = 1_000n; // 10%
@@ -58,9 +59,13 @@ await attacker.waitForDeployment();
 const attackerAddress = await attacker.getAddress();
 console.log("Attacker deployed:", attackerAddress);
 
-await tasks.getTask(["verify", "etherscan"]).run({
+const encodedAttackerArgs = ethers.AbiCoder.defaultAbiCoder()
+  .encode(["address", "address", "address", "uint256"], [vaultAddress, tokenAddress, recoveryAddress, BOUNTY_BPS])
+  .slice(2); // strip 0x
+await verifyContract({
   address: attackerAddress,
-  constructorArgs: [vaultAddress, tokenAddress, recoveryAddress, "1000"],
+  contractFqn: "src/Attacker.sol:Attacker",
+  constructorArgs: [encodedAttackerArgs],
 });
 
 // Execute
