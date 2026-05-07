@@ -1,36 +1,42 @@
 /// @notice Step 3 (Protocol): Submit the attack mode request for DAO review.
 ///
+/// Looks up the signer's adopted agreement via the on-chain registry — no
+/// AGREEMENT_ADDRESS needed in .env.
+///
 /// Prerequisites:
-///   PRIVATE_KEY        — stored in Hardhat keystore (run: just hh-import-key)
-///   AGREEMENT_ADDRESS  — set in .env after running: just create-agreement
+///   Safe Harbor agreement adopted via: npm run create-agreement
 ///
 /// Usage:
-///   just request-attack-mode
-///   (or: npx hardhat --network battlechain run scripts/requestAttackMode.ts)
+///   npm run request-attack-mode
 ///
-/// After running, wait for DAO approval. Check state with cast:
-///   cast call $ATTACK_REGISTRY "getAgreementState(address)(uint8)" $AGREEMENT_ADDRESS \
-///     --rpc-url https://testnet.battlechain.com:3051
+/// After running, wait for DAO approval. Check state with:
+///   npm run check-state
 ///   # 2 = ATTACK_REQUESTED, 3 = UNDER_ATTACK (approved)
 
-import { ethers } from "ethers";
+import { Contract } from "ethers";
 import { network } from "hardhat";
-import { BC, IAttackRegistryABI } from "./abis.js";
 
-const agreementAddress = process.env["AGREEMENT_ADDRESS"];
-if (!agreementAddress) throw new Error("AGREEMENT_ADDRESS not set in .env");
+import * as bc from "battlechain-lib-js";
 
-const { ethers: hethers } = await network.connect({
-  network: "battlechain",
-  chainType: "l1",
-});
+const { ethers: hethers } = await network.getOrCreate();
 
 const [signer] = await hethers.getSigners();
-const attackRegistry = new ethers.Contract(BC.ATTACK_REGISTRY, IAttackRegistryABI, signer);
 
-const tx = await attackRegistry.requestUnderAttack(agreementAddress);
-await tx.wait();
+const registry = new Contract(
+  bc.TESTNET_REGISTRY,
+  bc.REGISTRY_ABI as unknown as any[],
+  signer,
+);
 
-console.log("Attack mode requested for agreement:", agreementAddress);
-console.log("State is now ATTACK_REQUESTED (2) - awaiting DAO approval.");
+const agreementAddress: string = await registry["getAgreement"](signer.address);
+if (Number(BigInt(agreementAddress)) === 0) {
+  throw new Error(
+    `No Safe Harbor agreement adopted by ${signer.address}. Run \`npm run create-agreement\` first.`,
+  );
+}
+
+await bc.requestAttackMode(signer, agreementAddress);
+
+console.log(`Attack mode requested for agreement: ${agreementAddress}`);
+console.log("State is now ATTACK_REQUESTED (2) — awaiting DAO approval.");
 console.log("Once approved, state moves to UNDER_ATTACK (3).");

@@ -1,5 +1,10 @@
 set dotenv-load
 
+# Network selection: defaults to "default" (in-process, set BATTLECHAIN_FORK=1
+# to fork testnet). Override with NETWORK=battlechain for live testnet, or
+# NETWORK=localhost when running against `just node-fork` in another shell.
+NETWORK := env_var_or_default('NETWORK', 'default')
+
 # Import your private key into Hardhat's encrypted keystore (run once)
 import-key:
     npx hardhat keystore set PRIVATE_KEY
@@ -8,25 +13,48 @@ import-key:
 build:
     npx hardhat compile
 
-# Step 1: Deploy MockToken + VulnerableVault, seed the vault
-# Copy TOKEN_ADDRESS and VAULT_ADDRESS from output into .env
+# Step 1: Deploy MockToken (via hardhat-ignition) + VulnerableVault (via BCDeployer);
+# seed the vault. Vault address tracked in .bc_deployments.json.
 setup:
-    npx hardhat --network battlechain run scripts/setup.ts
+    npx hardhat run scripts/setup.ts --network {{NETWORK}}
 
-# Step 2: Create Safe Harbor agreement (requires VAULT_ADDRESS in .env)
-# Copy AGREEMENT_ADDRESS from output into .env
+# Step 2: Create + adopt Safe Harbor agreement.
 create-agreement:
-    npx hardhat --network battlechain run scripts/createAgreement.ts
+    npx hardhat run scripts/createAgreement.ts --network {{NETWORK}}
 
-# Step 3: Request attack mode (requires AGREEMENT_ADDRESS in .env)
+# Step 3: Request attack mode (transitions agreement to ATTACK_REQUESTED).
 request-attack-mode:
-    npx hardhat --network battlechain run scripts/requestAttackMode.ts
+    npx hardhat run scripts/requestAttackMode.ts --network {{NETWORK}}
 
-# Step 4: Execute the attack (requires DAO approval first)
+# Step 4: Self-approve via testnet MockRegistryModerator
+# (transitions to UNDER_ATTACK). Permissionless on testnet.
+approve-attack:
+    npx hardhat run scripts/approveAttack.ts --network {{NETWORK}}
+
+# Step 5: Whitehat — deploy Attacker and drain the vault.
 attack:
-    npx hardhat --network battlechain run scripts/attack.ts
+    npx hardhat run scripts/attack.ts --network {{NETWORK}}
 
-# Check agreement state (2=ATTACK_REQUESTED, 3=UNDER_ATTACK)
+# Utility: print the on-chain state of the signer's adopted agreement.
 check-state:
-    cast call $ATTACK_REGISTRY "getAgreementState(address)(uint8)" $AGREEMENT_ADDRESS \
-        --rpc-url https://testnet.battlechain.com:3051
+    npx hardhat run scripts/checkState.ts --network {{NETWORK}}
+
+# Run the full flow end-to-end in a single process. Always forks BattleChain
+# testnet when NETWORK=default so the BCDeployer / Registry / AttackRegistry /
+# MockRegistryModerator are reachable locally — that's what makes the demo
+# self-contained. BATTLECHAIN_FORK is harmless when NETWORK points elsewhere.
+# For testnet: NETWORK=battlechain just all
+all:
+    BATTLECHAIN_FORK=1 npx hardhat run scripts/all.ts --network {{NETWORK}}
+
+# Verify deployed contracts via hardhat-verify (requires the addresses)
+verify-token ADDR:
+    npx hardhat verify --network battlechain {{ADDR}}
+
+verify-vault ADDR TOKEN:
+    npx hardhat verify --network battlechain {{ADDR}} {{TOKEN}}
+
+# Run a long-lived local node forking BattleChain testnet (for multi-step
+# local dev with NETWORK=localhost).
+node-fork:
+    BATTLECHAIN_FORK=1 npx hardhat node

@@ -1,7 +1,7 @@
 {
-  "name": "battlechain-starter-hardhat",
+  "name": "hardhat-battlechain-starter",
   "version": "1.0.0",
-  "description": "BattleChain starter repo — Hardhat",
+  "description": "BattleChain starter repo — Hardhat 3 + battlechain-lib-js",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,10 +9,15 @@
     "setup": "hardhat run scripts/setup.ts",
     "create-agreement": "hardhat run scripts/createAgreement.ts",
     "request-attack-mode": "hardhat run scripts/requestAttackMode.ts",
-    "attack": "hardhat run scripts/attack.ts"
+    "approve-attack": "hardhat run scripts/approveAttack.ts",
+    "attack": "hardhat run scripts/attack.ts",
+    "check-state": "hardhat run scripts/checkState.ts",
+    "all": "hardhat run scripts/all.ts"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-ethers": "^4.0.6",
+    "@nomicfoundation/hardhat-ignition": "^3.0.0",
+    "@nomicfoundation/hardhat-ignition-ethers": "^3.0.0",
     "@nomicfoundation/hardhat-keystore": "^3.0.5",
     "@nomicfoundation/hardhat-verify": "^3.0.12",
     "@types/node": "^22.8.5",
@@ -21,6 +26,7 @@
     "typescript": "~5.8.0"
   },
   "dependencies": {
-    "@openzeppelin/contracts": "^5.0.0"
+    "@openzeppelin/contracts": "^5.0.0",
+    "battlechain-lib-js": "github:Cyfrin/battlechain-lib-js"
   }
 }

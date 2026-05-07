@@ -1,78 +1,91 @@
 /// @notice Step 1 (Protocol): Deploy MockToken + VulnerableVault, seed the vault.
 ///
+/// Two deployment mechanisms — matches Patrick's pattern in cyfrin/vyper-template:
+///
+///   - MockToken          → hardhat-ignition (Token module). Address is tracked
+///                          in ignition's deployment journal (ignition/deployments/<id>/).
+///   - VulnerableVault    → battlechain-lib-js bcDeploy(). Routes through
+///                          BattleChainDeployer so the AttackRegistry recognizes
+///                          it as a top-level contract (otherwise
+///                          requestUnderAttack reverts). The address lands in
+///                          .bc_deployments.json keyed by chain ID.
+///
+/// On testnet we also call `hardhat-verify` programmatically after each deploy
+/// (matching vyper-template's inline `bc.verify_contract` calls). Skipped on
+/// local / forked networks.
+///
 /// Prerequisites:
-///   PRIVATE_KEY — stored in Hardhat keystore (run: just import-key)
+///   PRIVATE_KEY — stored in Hardhat keystore (npx hardhat keystore set PRIVATE_KEY)
 ///
 /// Usage:
-///   just setup
-///   (or: npx hardhat --network battlechain run scripts/setup.ts)
+///   npm run setup
 
-import { ethers } from "ethers";
+import { AbiCoder } from "ethers";
 import { network } from "hardhat";
-import { BC, IBCDeployerABI } from "./abis.js";
-import { verifyContract } from "./verifyContract.js";
 
-const SEED_AMOUNT = ethers.parseEther("1000");
+import * as bc from "battlechain-lib-js";
 
-const { ethers: hethers } = await network.connect({
-  network: "battlechain",
-  chainType: "l1",
-});
+import TokenModule from "../ignition/modules/Token.js";
+import VaultArtifact from "../artifacts/src/VulnerableVault.sol/VulnerableVault.json" with { type: "json" };
+import { findBuildInfoFor } from "./_buildInfo.js";
 
+const SEED_AMOUNT = 1000n * 10n ** 18n; // 1000 tokens
+
+const { ethers: hethers, ignition } = await network.getOrCreate();
 const [signer] = await hethers.getSigners();
-const deployer = new ethers.Contract(BC.DEPLOYER, IBCDeployerABI, signer);
 
-// 1. Deploy MockToken via BCDeployer — get address via staticCall, then broadcast
-const MockToken = await hethers.getContractFactory("MockToken");
-const tokenInitCode = MockToken.bytecode;
+const skipVerify =
+  (await hethers.provider.send("hardhat_metadata", []).catch(() => null)) !== null;
 
-const tokenAddress = await deployer.deployCreate.staticCall(tokenInitCode);
-const tx1 = await deployer.deployCreate(tokenInitCode);
-await tx1.wait();
+// 1. Deploy MockToken via Hardhat Ignition (vanilla deploy, ignition tracks address).
+const { token } = await ignition.deploy(TokenModule);
+const tokenAddress = await token.getAddress();
 console.log("MockToken deployed:", tokenAddress);
 
-await verifyContract({ address: tokenAddress, contractFqn: "src/MockToken.sol:MockToken" });
+if (!skipVerify) {
+  const tokenBI = findBuildInfoFor("src/MockToken.sol", "MockToken");
+  await bc.verifyContract({
+    address: tokenAddress,
+    contractFqn: tokenBI.inputFqn,
+    compilerVersion: tokenBI.solcLongVersion,
+    standardJsonInput: tokenBI.input,
+    optimizationUsed: false,
+    evmVersion: "cancun",
+    runner: signer,
+  });
+}
 
-// 2. Deploy VulnerableVault via BCDeployer with CREATE2 for a deterministic address
-const VulnerableVault = await hethers.getContractFactory("VulnerableVault");
-const vaultInitCode = ethers.concat([
-  VulnerableVault.bytecode,
-  ethers.AbiCoder.defaultAbiCoder().encode(["address"], [tokenAddress]),
-]);
-
-const salt = ethers.keccak256(
-  ethers.concat([
-    ethers.toUtf8Bytes("vulnerable-vault-v1"),
-    ethers.getBytes(signer.address),
-  ])
+// 2. Deploy VulnerableVault via BattleChainDeployer (battlechain-lib-js).
+const { address: vaultAddress, contract: vault } = await bc.bcDeploy(
+  signer,
+  {
+    abi: VaultArtifact.abi,
+    bytecode: VaultArtifact.bytecode,
+    contractName: "VulnerableVault",
+  },
+  [tokenAddress],
 );
-
-const vaultAddress = await deployer.deployCreate2.staticCall(salt, vaultInitCode);
-const tx2 = await deployer.deployCreate2(salt, vaultInitCode);
-await tx2.wait();
 console.log("VulnerableVault deployed:", vaultAddress);
 
-const encodedToken = ethers.AbiCoder.defaultAbiCoder().encode(["address"], [tokenAddress]).slice(2); // strip 0x
-await verifyContract({
-  address: vaultAddress,
-  contractFqn: "src/VulnerableVault.sol:VulnerableVault",
-  constructorArgs: [encodedToken],
-});
+if (!skipVerify) {
+  const vaultBI = findBuildInfoFor("src/VulnerableVault.sol", "VulnerableVault");
+  const encodedArgs = AbiCoder.defaultAbiCoder().encode(["address"], [tokenAddress]);
+  await bc.verifyContract({
+    address: vaultAddress,
+    contractFqn: vaultBI.inputFqn,
+    compilerVersion: vaultBI.solcLongVersion,
+    standardJsonInput: vaultBI.input,
+    constructorArgs: encodedArgs,
+    optimizationUsed: false,
+    evmVersion: "cancun",
+    runner: signer,
+  });
+}
 
-// 3. Seed the vault with tokens to represent protocol liquidity
-const token = MockToken.attach(tokenAddress).connect(signer) as ethers.Contract;
-const vault = VulnerableVault.attach(vaultAddress).connect(signer) as ethers.Contract;
+// 3. Seed the vault with tokens to represent protocol liquidity.
+await (await token.mint(signer.address, SEED_AMOUNT)).wait();
+await (await token.approve(vaultAddress, SEED_AMOUNT)).wait();
+await (await vault.deposit(SEED_AMOUNT)).wait();
+console.log(`Vault seeded with ${Number(SEED_AMOUNT / 10n ** 18n)} tokens`);
 
-const tx3 = await token.mint(signer.address, SEED_AMOUNT);
-await tx3.wait();
-
-const tx4 = await token.approve(vaultAddress, SEED_AMOUNT);
-await tx4.wait();
-
-const tx5 = await vault.deposit(SEED_AMOUNT);
-await tx5.wait();
-console.log("Vault seeded with", ethers.formatEther(SEED_AMOUNT), "tokens");
-
-console.log("\n--- Add to your .env ---");
-console.log(`TOKEN_ADDRESS=${tokenAddress}`);
-console.log(`VAULT_ADDRESS=${vaultAddress}`);
+console.log("\nNext step: npm run create-agreement");

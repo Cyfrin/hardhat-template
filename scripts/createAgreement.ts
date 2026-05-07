@@ -1,95 +1,63 @@
 /// @notice Step 2 (Protocol): Create a Safe Harbor agreement and adopt it.
 ///
+/// Reads VulnerableVault address from battlechain-lib-js's tracker
+/// (.bc_deployments.json). No copy-pasting addresses between steps.
+///
 /// Prerequisites:
-///   PRIVATE_KEY    — stored in Hardhat keystore (run: just hh-import-key)
-///   VAULT_ADDRESS  — set in .env after running: just setup
+///   VulnerableVault deployed via: npm run setup
 ///
 /// Usage:
-///   just create-agreement
-///   (or: npx hardhat --network battlechain run scripts/createAgreement.ts)
+///   npm run create-agreement
 
 import { ethers } from "ethers";
 import { network } from "hardhat";
-import {
-  BC,
-  IAgreementABI,
-  IAgreementFactoryABI,
-  IBCSafeHarborRegistryABI,
-} from "./abis.js";
+
+import * as bc from "battlechain-lib-js";
 
 const COMMITMENT_WINDOW_DAYS = 30;
+const BOUNTY_CAP_USD = 5_000_000n;
 
-// ChildContractScope.All = 2  (from AgreementTypes.sol)
-const CHILD_CONTRACT_SCOPE_ALL = 2;
-// IdentityRequirements.Anonymous = 0
-const IDENTITY_ANONYMOUS = 0;
-
-const vaultAddress = process.env["VAULT_ADDRESS"];
-if (!vaultAddress) throw new Error("VAULT_ADDRESS not set in .env");
-
-const { ethers: hethers } = await network.connect({
-  network: "battlechain",
-  chainType: "l1",
-});
+const { ethers: hethers } = await network.getOrCreate();
 
 const [signer] = await hethers.getSigners();
+const chainId = Number((await hethers.provider.getNetwork()).chainId);
 
-const factory = new ethers.Contract(BC.AGREEMENT_FACTORY, IAgreementFactoryABI, signer);
-const registry = new ethers.Contract(BC.REGISTRY, IBCSafeHarborRegistryABI, signer);
+const vaultAddress = bc.getTrackedAddress("VulnerableVault", chainId);
+if (!vaultAddress) {
+  throw new Error("VulnerableVault address not tracked — run `npm run setup` first.");
+}
 
-// 1. Build AgreementDetails
-const details = {
+const details = bc.defaultAgreementDetails({
   protocolName: "BattleChain Starter Demo",
-  contactDetails: [{ name: "Security Team", contact: "security@example.com" }],
-  chains: [
-    {
-      assetRecoveryAddress: signer.address,
-      accounts: [
-        {
-          accountAddress: vaultAddress,
-          childContractScope: CHILD_CONTRACT_SCOPE_ALL,
-        },
-      ],
-      caip2ChainId: BC.CAIP2_CHAIN_ID,
-    },
-  ],
+  contacts: [{ name: "Security Team", contact: "security@example.com" }],
+  contracts: [vaultAddress],
+  recoveryAddress: signer.address,
+  chainId: bc.TESTNET_CHAIN_ID,
   bountyTerms: {
     bountyPercentage: 10n,
-    bountyCapUsd: 5_000_000n,
+    bountyCapUsd: BOUNTY_CAP_USD,
     retainable: true,
-    identity: IDENTITY_ANONYMOUS,
+    identity: bc.IdentityRequirements.Anonymous,
     diligenceRequirements: "",
     aggregateBountyCapUsd: 0n,
   },
-  agreementURI: BC.SAFE_HARBOR_URI,
-};
+});
 
 const salt = ethers.keccak256(
   ethers.concat([
     ethers.toUtf8Bytes("agreement-v1"),
     ethers.getBytes(signer.address),
-  ])
+  ]),
 );
 
-// 2. Create agreement — get address via staticCall, then broadcast
-const agreementAddress = await factory.create.staticCall(details, signer.address, salt);
-const tx1 = await factory.create(details, signer.address, salt);
-await tx1.wait();
-console.log("Agreement created:", agreementAddress);
+const agreementAddress = await bc.createAndAdoptAgreement(
+  signer,
+  details,
+  signer.address,
+  salt,
+  { commitmentDays: COMMITMENT_WINDOW_DAYS },
+);
 
-// 3. Extend commitment window
-const agreement = new ethers.Contract(agreementAddress, IAgreementABI, signer);
-const block = await hethers.provider.getBlock("latest");
-const newCantChangeUntil =
-  BigInt(block!.timestamp) + BigInt(COMMITMENT_WINDOW_DAYS * 24 * 60 * 60);
-const tx2 = await agreement.extendCommitmentWindow(newCantChangeUntil);
-await tx2.wait();
-console.log("Commitment window extended", COMMITMENT_WINDOW_DAYS, "days");
-
-// 4. Adopt the agreement
-const tx3 = await registry.adoptSafeHarbor(agreementAddress);
-await tx3.wait();
-console.log("Safe Harbor adopted");
-
-console.log("\n--- Add to your .env ---");
-console.log(`AGREEMENT_ADDRESS=${agreementAddress}`);
+console.log(`Agreement created: ${agreementAddress}`);
+console.log(`Commitment window extended ${COMMITMENT_WINDOW_DAYS} days`);
+console.log("Safe Harbor adopted — registered on-chain to your adopter address.");

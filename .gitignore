@@ -1,12 +1,10 @@
-# Hardhat
+node_modules/
 artifacts/
 cache/
-node_modules/
 dist/
-typechain-types/
-
-# Dotenv
 .env
-
-# macOS
+.env.local
+.bc_deployments.json
+ignition/deployments/
+*.log
 .DS_Store
