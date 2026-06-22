@@ -22,7 +22,7 @@ const EXPECTED_RECOVERED = TOTAL_DRAINED - EXPECTED_BOUNTY; // 990e18
 
 describe("VulnerableVault reentrancy", () => {
   it("drains the vault and distributes funds per Safe Harbor terms", async () => {
-    const { ethers } = await network.connect();
+    const { ethers } = await network.getOrCreate();
     const [deployer, recovery] = await ethers.getSigners();
 
     const token = await ethers.deployContract("MockToken");
