@@ -19,7 +19,7 @@
 import { Contract, ethers } from "ethers";
 import { network } from "hardhat";
 
-import * as bc from "battlechain-lib-js";
+import * as bc from "@cyfrin/battlechain-lib-js";
 
 import TokenModule from "../ignition/modules/Token.js";
 import AttackerModule from "../ignition/modules/Attacker.js";

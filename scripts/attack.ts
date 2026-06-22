@@ -10,7 +10,7 @@
 ///
 /// Reads:
 ///   - MockToken      → from ignition deployment journal
-///   - VulnerableVault → from .bc_deployments.json (battlechain-lib-js tracker)
+///   - VulnerableVault → from .bc_deployments.json (@cyfrin/battlechain-lib-js tracker)
 ///   - RECOVERY_ADDRESS → from .env (your wallet address)
 ///
 /// Usage:
@@ -19,7 +19,7 @@
 import { Contract } from "ethers";
 import { network } from "hardhat";
 
-import * as bc from "battlechain-lib-js";
+import * as bc from "@cyfrin/battlechain-lib-js";
 
 import AttackerModule from "../ignition/modules/Attacker.js";
 import TokenArtifact from "../artifacts/src/MockToken.sol/MockToken.json" with { type: "json" };
@@ -34,7 +34,7 @@ const { ethers: hethers, ignition } = await network.getOrCreate();
 const [signer] = await hethers.getSigners();
 const chainId = Number((await hethers.provider.getNetwork()).chainId);
 
-// VulnerableVault from battlechain-lib-js tracker. Check this FIRST: if vault
+// VulnerableVault from @cyfrin/battlechain-lib-js tracker. Check this FIRST: if vault
 // isn't tracked, setup wasn't run, and re-running ignition.deploy below would
 // silently deploy a fresh (un-seeded) MockToken, leading to a confusing
 // failure mid-attack.

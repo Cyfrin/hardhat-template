@@ -2,6 +2,7 @@ import hardhatEthers from "@nomicfoundation/hardhat-ethers";
 import hardhatIgnition from "@nomicfoundation/hardhat-ignition";
 import hardhatIgnitionEthers from "@nomicfoundation/hardhat-ignition-ethers";
 import hardhatKeystore from "@nomicfoundation/hardhat-keystore";
+import hardhatNodeTestRunner from "@nomicfoundation/hardhat-node-test-runner";
 import hardhatVerify from "@nomicfoundation/hardhat-verify";
 import { configVariable, defineConfig } from "hardhat/config";
 
@@ -20,6 +21,7 @@ export default defineConfig({
     hardhatIgnition,
     hardhatIgnitionEthers,
     hardhatKeystore,
+    hardhatNodeTestRunner,
     hardhatVerify,
   ],
   solidity: {
@@ -64,7 +66,7 @@ export default defineConfig({
     // BCDeployer / Registry / AttackRegistry reachable for local-first work.
     //
     // When forking, we ALSO set the local chainId to 627 (BattleChain testnet)
-    // so battlechain-lib-js resolves to the canonical BCDeployer / Registry /
+    // so @cyfrin/battlechain-lib-js resolves to the canonical BCDeployer / Registry /
     // AttackRegistry addresses without needing manual overrides.
     default: process.env["BATTLECHAIN_FORK"]
       ? {

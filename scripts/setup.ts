@@ -4,7 +4,7 @@
 ///
 ///   - MockToken          → hardhat-ignition (Token module). Address is tracked
 ///                          in ignition's deployment journal (ignition/deployments/<id>/).
-///   - VulnerableVault    → battlechain-lib-js bcDeploy(). Routes through
+///   - VulnerableVault    → @cyfrin/battlechain-lib-js bcDeploy(). Routes through
 ///                          BattleChainDeployer so the AttackRegistry recognizes
 ///                          it as a top-level contract (otherwise
 ///                          requestUnderAttack reverts). The address lands in
@@ -23,7 +23,7 @@
 import { AbiCoder } from "ethers";
 import { network } from "hardhat";
 
-import * as bc from "battlechain-lib-js";
+import * as bc from "@cyfrin/battlechain-lib-js";
 
 import TokenModule from "../ignition/modules/Token.js";
 import VaultArtifact from "../artifacts/src/VulnerableVault.sol/VulnerableVault.json" with { type: "json" };
@@ -55,7 +55,7 @@ if (!skipVerify) {
   });
 }
 
-// 2. Deploy VulnerableVault via BattleChainDeployer (battlechain-lib-js).
+// 2. Deploy VulnerableVault via BattleChainDeployer (@cyfrin/battlechain-lib-js).
 const { address: vaultAddress, contract: vault } = await bc.bcDeploy(
   signer,
   {

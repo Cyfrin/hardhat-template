@@ -12,7 +12,7 @@
 import { Contract } from "ethers";
 import { network } from "hardhat";
 
-import * as bc from "battlechain-lib-js";
+import * as bc from "@cyfrin/battlechain-lib-js";
 
 const { ethers: hethers } = await network.getOrCreate();
 
