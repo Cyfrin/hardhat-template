@@ -19,6 +19,7 @@
     "@nomicfoundation/hardhat-ignition": "^3.0.0",
     "@nomicfoundation/hardhat-ignition-ethers": "^3.0.0",
     "@nomicfoundation/hardhat-keystore": "^3.0.5",
+    "@nomicfoundation/hardhat-node-test-runner": "3.0.17",
     "@nomicfoundation/hardhat-verify": "^3.0.12",
     "@types/node": "^22.8.5",
     "ethers": "^6.16.0",
@@ -27,6 +28,6 @@
   },
   "dependencies": {
     "@openzeppelin/contracts": "^5.0.0",
-    "battlechain-lib-js": "github:Cyfrin/battlechain-lib-js"
+    "battlechain-lib-js": "1.0.0"
   }
 }

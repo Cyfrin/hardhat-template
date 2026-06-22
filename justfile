@@ -13,6 +13,10 @@ import-key:
 build:
     npx hardhat compile
 
+# Run the Node.js (node:test) test suite in the in-process edr network.
+test:
+    npx hardhat test nodejs
+
 # Step 1: Deploy MockToken (via hardhat-ignition) + VulnerableVault (via BCDeployer);
 # seed the vault. Vault address tracked in .bc_deployments.json.
 setup:

@@ -15,7 +15,7 @@
 # About
 
 A starter repo for interacting with the BattleChain Safe Harbor protocol using
-**Hardhat 3** + [`battlechain-lib-js`](https://github.com/Cyfrin/battlechain-lib-js).
+**Hardhat 3** + [`battlechain-lib-js`](https://github.com/Cyfrin/battlechain-lib/tree/main/packages/battlechain-lib-js).
 Deploys a vulnerable vault, creates a Safe Harbor agreement, requests + approves
 attack mode (via the testnet `MockRegistryModerator`), and executes a whitehat
 rescue — all wired up so you don't copy addresses between steps.
