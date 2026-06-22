@@ -66,7 +66,7 @@ export default defineConfig({
     // BCDeployer / Registry / AttackRegistry reachable for local-first work.
     //
     // When forking, we ALSO set the local chainId to 627 (BattleChain testnet)
-    // so battlechain-lib-js resolves to the canonical BCDeployer / Registry /
+    // so @cyfrin/battlechain-lib-js resolves to the canonical BCDeployer / Registry /
     // AttackRegistry addresses without needing manual overrides.
     default: process.env["BATTLECHAIN_FORK"]
       ? {

@@ -1,6 +1,6 @@
 /// @notice Step 2 (Protocol): Create a Safe Harbor agreement and adopt it.
 ///
-/// Reads VulnerableVault address from battlechain-lib-js's tracker
+/// Reads VulnerableVault address from @cyfrin/battlechain-lib-js's tracker
 /// (.bc_deployments.json). No copy-pasting addresses between steps.
 ///
 /// Prerequisites:
@@ -12,7 +12,7 @@
 import { ethers } from "ethers";
 import { network } from "hardhat";
 
-import * as bc from "battlechain-lib-js";
+import * as bc from "@cyfrin/battlechain-lib-js";
 
 const COMMITMENT_WINDOW_DAYS = 30;
 const BOUNTY_CAP_USD = 5_000_000n;

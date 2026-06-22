@@ -15,7 +15,7 @@
 # About
 
 A starter repo for interacting with the BattleChain Safe Harbor protocol using
-**Hardhat 3** + [`battlechain-lib-js`](https://github.com/Cyfrin/battlechain-lib/tree/main/packages/battlechain-lib-js).
+**Hardhat 3** + [`@cyfrin/battlechain-lib-js`](https://github.com/Cyfrin/battlechain-lib/tree/main/packages/battlechain-lib-js).
 Deploys a vulnerable vault, creates a Safe Harbor agreement, requests + approves
 attack mode (via the testnet `MockRegistryModerator`), and executes a whitehat
 rescue — all wired up so you don't copy addresses between steps.
@@ -128,7 +128,7 @@ deployment-tracking mechanisms**:
 | -------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `MockToken`          | hardhat-ignition (`ignition/deployments/`)      | Vanilla deploy. Hardhat's official deployment tool.                                                                                                       |
 | `Attacker`           | hardhat-ignition                                | Vanilla deploy.                                                                                                                                           |
-| `VulnerableVault`    | `battlechain-lib-js` (`.bc_deployments.json`)   | Must route through `BattleChainDeployer` so the `AttackRegistry` recognizes it as a top-level contract; the CREATE happens inside the deployer's call context, so hardhat-ignition can't see it. Same workaround moccasin's `deployments.db` uses for python. |
+| `VulnerableVault`    | `@cyfrin/battlechain-lib-js` (`.bc_deployments.json`)   | Must route through `BattleChainDeployer` so the `AttackRegistry` recognizes it as a top-level contract; the CREATE happens inside the deployer's call context, so hardhat-ignition can't see it. Same workaround moccasin's `deployments.db` uses for python. |
 | Safe Harbor agreement| On-chain registry lookup                        | Comes back from a factory call; looked up via `BCSafeHarborRegistry.getAgreement(adopter)` where `adopter = signer.address`.                              |
 | `RECOVERY_ADDRESS`   | `.env`                                          | The user's own wallet — not something a script can derive (only used by `attack.ts`).                                                                     |
 
