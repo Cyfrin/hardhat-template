@@ -61,13 +61,13 @@ export default defineConfig({
     requiredConfirmations: 1,
   },
   networks: {
-    // Override Hardhat's built-in "default" network (edr-simulated, chainId 31337)
-    // so that BATTLECHAIN_FORK=1 forks BattleChain testnet — making the
-    // BCDeployer / Registry / AttackRegistry reachable for local-first work.
-    //
-    // When forking, we ALSO set the local chainId to 627 (BattleChain testnet)
-    // so @cyfrin/battlechain-lib-js resolves to the canonical BCDeployer / Registry /
-    // AttackRegistry addresses without needing manual overrides.
+    // ⚠️ Local forking of BattleChain is NOT supported — see README
+    // ("Local development against a forked node"). BattleChain is a ZKsync OS
+    // rollup: its RPC prunes state to ~the last ~30 blocks and does not implement
+    // eth_getProof, so Hardhat/EDR can't fork it (every forked contract reads back
+    // as empty code, and `bcDeploy` fails with a BAD_DATA "0x" decode error).
+    // The BATTLECHAIN_FORK branch is kept only so the wiring is visible; run the
+    // real end-to-end flow against the live testnet instead (`--network battlechain`).
     default: process.env["BATTLECHAIN_FORK"]
       ? {
           type: "edr-simulated",
