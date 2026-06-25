@@ -51,6 +51,14 @@ check-state:
 all:
     BATTLECHAIN_FORK=1 npx hardhat run scripts/all.ts --network {{NETWORK}}
 
+# Clear local deployment state so the flow can be re-run from scratch.
+# hardhat-ignition keys deployments by a fixed ID and refuses to reconcile when
+# a constructor arg changes between runs — e.g. the redeployed VulnerableVault
+# address that feeds the Attacker — failing with
+# "Attacker#Attacker: Argument at index 0 has been changed". Run this between runs.
+reset:
+    rm -rf ignition/deployments .bc_deployments.json
+
 # Verify deployed contracts via hardhat-verify (requires the addresses)
 verify-token ADDR:
     npx hardhat verify --network battlechain {{ADDR}}
