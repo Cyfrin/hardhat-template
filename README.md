@@ -87,6 +87,13 @@ NETWORK=battlechain just all
 # or: npx hardhat run scripts/all.ts --network battlechain
 ```
 
+> **Re-running?** `just all`/`just setup` deploy fresh each time, but
+> hardhat-ignition keeps a deployment journal and refuses a second run once a
+> deployed contract's constructor arg changes (the redeployed `VulnerableVault`
+> address feeds the `Attacker`), failing with
+> `Attacker#Attacker: Argument at index 0 has been changed`. Run `just reset`
+> first to clear local deployment state (`ignition/deployments/` + `.bc_deployments.json`).
+
 # Step-by-step
 
 If you'd rather walk through each step (recommended for the live testnet):
